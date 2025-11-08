@@ -7,6 +7,7 @@ import * as db from "./db";
 import { users, tasks } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
+import { adsRouter } from "./routers/ads";
 
 // Admin-only procedure
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -26,6 +27,7 @@ const businessProcedure = protectedProcedure.use(({ ctx, next }) => {
 
 export const appRouter = router({
   system: systemRouter,
+  ads: adsRouter,
   
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),

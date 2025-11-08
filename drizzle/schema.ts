@@ -273,3 +273,49 @@ export type InsertFraudLog = typeof fraudLogs.$inferInsert;
 
 export type Setting = typeof settings.$inferSelect;
 export type InsertSetting = typeof settings.$inferInsert;
+
+// ============= AD MONETIZATION =============
+
+export const adConfigs = mysqlTable("adConfigs", {
+  id: int("id").autoincrement().primaryKey(),
+  type: mysqlEnum("type", ["inline", "popup", "fullscreen", "banner"]).notNull(),
+  placement: varchar("placement", { length: 100 }).notNull(), // e.g., "dashboard-top", "tasks-sidebar"
+  enabled: boolean("enabled").default(true).notNull(),
+  adSenseSlotId: varchar("adSenseSlotId", { length: 100 }), // Google AdSense slot ID
+  frequency: int("frequency").default(5), // Max impressions per user per day
+  delay: int("delay").default(0), // Delay before showing (ms)
+  cooldown: int("cooldown").default(3600000), // Cooldown between shows (ms) - default 1 hour
+  targetPages: text("targetPages"), // JSON array of pages
+  excludePages: text("excludePages"), // JSON array of pages to exclude
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const adImpressions = mysqlTable("adImpressions", {
+  id: int("id").autoincrement().primaryKey(),
+  configId: int("configId").notNull(),
+  userId: int("userId"), // Optional - can be anonymous
+  sessionId: varchar("sessionId", { length: 100 }).notNull(),
+  pageUrl: text("pageUrl").notNull(),
+  userAgent: text("userAgent"),
+  ipAddress: varchar("ipAddress", { length: 45 }),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const adClicks = mysqlTable("adClicks", {
+  id: int("id").autoincrement().primaryKey(),
+  impressionId: int("impressionId").notNull(),
+  configId: int("configId").notNull(),
+  userId: int("userId"), // Optional
+  sessionId: varchar("sessionId", { length: 100 }).notNull(),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export type AdConfig = typeof adConfigs.$inferSelect;
+export type InsertAdConfig = typeof adConfigs.$inferInsert;
+
+export type AdImpression = typeof adImpressions.$inferSelect;
+export type InsertAdImpression = typeof adImpressions.$inferInsert;
+
+export type AdClick = typeof adClicks.$inferSelect;
+export type InsertAdClick = typeof adClicks.$inferInsert;
